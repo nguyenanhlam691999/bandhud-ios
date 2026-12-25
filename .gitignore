@@ -1,0 +1,11 @@
+# Rust build artifacts
+rust/bandhud-core/target/
+
+# Xcode & XcodeGen generated artifacts
+ios/BandHUD/BandHUD.xcodeproj/
+ios/BandHUD/Frameworks/BandHudCoreFFI.xcframework/
+ios/BandHUD/build/
+ios/BandHUD/dist/
+*.ipa
+*.xcarchive
+.DS_Store

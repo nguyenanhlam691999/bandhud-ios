@@ -1,0 +1,56 @@
+name: BandHUD
+options:
+  bundleIdPrefix: com.personal.bandhud
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  BandHUD:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: BandHUDApp
+        excludes:
+          - "Resources/Info.plist"
+      - path: Generated/bandhud_core.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.bandhud.ios
+        INFOPLIST_FILE: BandHUDApp/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_BITCODE: NO
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-ObjC"
+    dependencies:
+      - framework: Frameworks/BandHudCoreFFI.xcframework
+        embed: false
+        link: true
+      - target: BandHUDShareExtension
+        embed: true
+
+  BandHUDShareExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: BandHUDShareExtension
+        excludes:
+          - "Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.bandhud.ios.share
+        INFOPLIST_FILE: BandHUDShareExtension/Info.plist
+        APPLICATION_EXTENSION_API_ONLY: YES

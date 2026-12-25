@@ -1,0 +1,4 @@
+module bandhud_coreFFI {
+    header "bandhud_coreFFI.h"
+    export *
+}

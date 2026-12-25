@@ -1,0 +1,70 @@
+name: Build BandHUD iOS (Rust Core + Unsigned IPA)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  rust-tests:
+    name: Rust Unit Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run bandhud-core unit tests
+        working-directory: rust/bandhud-core
+        run: cargo test --verbose
+
+  build-ios-ipa:
+    name: Build Unsigned IPA (macOS)
+    needs: rust-tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build Rust XCFramework & UniFFI Swift Bindings
+        run: |
+          chmod +x scripts/build-rust-ios.sh
+          ./scripts/build-rust-ios.sh
+
+      - name: Generate Xcode project via XcodeGen
+        working-directory: ios/BandHUD
+        run: xcodegen generate
+
+      - name: Build Release BandHUD.app (unsigned for personal sideloading)
+        working-directory: ios/BandHUD
+        run: |
+          xcodebuild \
+            -project BandHUD.xcodeproj \
+            -scheme BandHUD \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package BandHUD-iOS-unsigned.ipa
+        working-directory: ios/BandHUD
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/BandHUD.app dist/Payload/
+          cd dist
+          zip -qry BandHUD-iOS-unsigned.ipa Payload
+          ls -lh BandHUD-iOS-unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BandHUD-iOS-unsigned-IPA
+          path: ios/BandHUD/dist/BandHUD-iOS-unsigned.ipa

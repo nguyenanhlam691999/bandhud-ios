@@ -1,0 +1,34 @@
+[package]
+name = "bandhud-core"
+version = "1.0.0"
+edition = "2021"
+description = "BandHUD AUTOSAR Core, Google Routes API v2 tracker, and Xiaomi Wear v3 / Vela QuickApp engine for iOS"
+
+[lib]
+name = "bandhud_core"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi_bindgen.rs"
+
+[dependencies]
+uniffi = { version = "0.28", features = ["cli"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+hmac = "0.12"
+sha2 = "0.10"
+aes = "0.8"
+ctr = "0.9"
+md-5 = "0.10"
+crc32fast = "1"
+regex = "1"
+rand = "0.8"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = false
